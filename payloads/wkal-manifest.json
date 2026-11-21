@@ -1,10 +1,10 @@
 {
   "source": "itsPLK/ps5-webkit-autoloader",
-  "release_tag": "v0.8.2",
-  "version": "0.8.2",
-  "asset": "webkit-autoloader-installer_v0.8.2.elf",
+  "release_tag": "v0.8.3",
+  "version": "0.8.3",
+  "asset": "webkit-autoloader-installer_v0.8.3.elf",
   "installer": "payloads/wkal-installer.elf",
-  "sha256": "1c415bc124944c85b86a4751006b98010b977f142142d67306d13804899bad54",
+  "sha256": "f4b0dee9af572ea1cb77aaf1e6fc5bf8ef520fc0a0a30753dd94a5cbdc04dd8e",
   "bytes": 1885440,
-  "updated": "2026-11-20"
+  "updated": "2026-11-21"
 }
