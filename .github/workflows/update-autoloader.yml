@@ -87,12 +87,16 @@ jobs:
 
           cat payloads/wkal-manifest.json
 
+          if [ -f cache.appcache ]; then
+            sed -i "s|^# Version:.*|# Version: wobkot-728f988 wkal-${{ steps.rel.outputs.tag }} ${new_sha:0:12}|" cache.appcache
+          fi
+
       - name: Commit and push
         if: steps.diff.outputs.same == 'false'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add payloads/wkal-installer.elf payloads/wkal-manifest.json
+          git add payloads/wkal-installer.elf payloads/wkal-manifest.json cache.appcache
           git commit -m "chore: bump WebKit Autoloader installer to ${{ steps.rel.outputs.tag }}"
           git push

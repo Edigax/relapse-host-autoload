@@ -1,6 +1,6 @@
 # relapse-host-autoload
 
-PS5 exploit host by **Edigax**, built on [Relapse](https://github.com/soniciso1/relapse) — firmware **7.00 – 13.60** (10.60 and 11.40 excluded: those firmware images are missing the modules the offsets are read from).
+PS5 exploit host by **Edigax**, powered by [Wobkot](https://github.com/ufm42/wobkot) (Relapse) with built-in **AppCache offline caching** — PS5 firmware **3.00 – 13.60** (including **10.60** and **11.40**, and works offline once cached).
 
 One page, one button, one outcome:
 
@@ -21,35 +21,36 @@ Static site — hosted free on GitHub Pages.
 
 ### Use it on a PS5 (quick steps)
 
-1. On the PS5, connect Wi-Fi/LAN (relapse needs a network on every firmware).
-2. Point the console at this page: set your network's DNS manually to a redirect service — or a self-hosted DNS server — that resolves the **User's Guide** (`manuals.playstation.net`) to this URL.
-3. Open **Settings → User's Guide** → this page loads and shows your firmware version.
-4. Press **Jailbreak** and don't touch the console. The log ends with: `WebKit Autoloader v0.6.2 installer sent` — the installer then creates the **WebKit Autoloader** app on the homescreen. Reboot once and launch it from there.
-5. Firmwares 10.60 and 11.40 are not supported by relapse and are flagged on the landing page.
+1. On the PS5, open this page in **Settings → User's Guide** (via DNS redirect) or WebKit browser — the **Cache** pill automatically caches the host via **AppCache** (`cache.appcache`) so subsequent launches work offline.
+2. Wait until the **Cache** pill shows `Ready offline` (optional on first run; required before disconnecting network).
+3. Press **Jailbreak** and don't touch the console. Once `elfldr` starts on `127.0.0.1:9021`, the host automatically sends `wkal-installer.elf`, which creates the **WebKit Autoloader** app on the homescreen. Reboot once and launch it from there.
 
 ## Files
 
 | path | purpose |
 | --- | --- |
-| `index.html` | landing page: firmware readout + jailbreak button |
-| `relapse.html` | run page: relapse chain, then auto-sends the autoloader installer |
-| `offsets/` | per-firmware offset tables (upstream, untouched) |
+| `index.html` | landing page: firmware readout, AppCache status pill + jailbreak button |
+| `relapse.html` | run page: Wobkot Relapse chain, then auto-sends the autoloader installer |
+| `cache.appcache` | HTML5 AppCache manifest covering pages, `src/` scripts, and `payloads/` for offline launches |
+| `src/` | latest upstream `ufm42/wobkot` WebKit/kernel modules (`3.00 – 13.60`) |
 | `payloads/elfldr-ps5-1360.elf` | ELF loader the kernel handoff brings up on port 9021 |
 | `payloads/kexp_2026_05_25.bin` | kernel shellcode for the kexp handoff |
 | `payloads/wkal-installer.elf` | vendored WebKit Autoloader installer (stable filename) |
 | `payloads/wkal-manifest.json` | version + sha256 of the vendored installer |
 | `LICENSE` | GPL-3.0 — license of the vendored WebKit Autoloader installer, kept so redistribution is compliant |
-| `.github/workflows/update-autoloader.yml` | daily cron: pulls the latest **stable** WebKit Autoloader release from itsPLK and bumps the vendored ELF + manifest automatically |
+| `.github/workflows/update-autoloader.yml` | daily cron: pulls the latest **stable** WebKit Autoloader release from itsPLK, bumps the vendored ELF + manifest, and refreshes `cache.appcache` |
 
 ## Notes
 
-- The `main.js` exploit file is unchanged from upstream to protect the proven chain; the only behavioural change lives in `relapse.html` (auto-send instead of payload menu).
+- The `src/` exploit runtime matches upstream `ufm42/wobkot` (`a1d5b0a`+ offline Relapse fix included); custom host handoff lives in `relapse.html` (auto-sending `wkal-installer.elf` instead of a payload menu).
+- Both `index.html` and `relapse.html` reference `manifest="cache.appcache"`, allowing PS5 WebKit to cache the full host locally for offline use.
 - The workflow tracks stable releases only — pre-releases (e.g. `v0.7.0-prerelease-2`) are ignored. Manual trigger available (`workflow_dispatch`).
 - For questions about the autoloader's own options (`autoload.txt`, Payload Manager), see the [upstream readme](https://github.com/itsPLK/ps5-webkit-autoloader#how-to-use).
 
 ## Credits
 
-- **Host by [Edigax](https://github.com/Edigax)** — this hosted build (gradient UI, autoloader auto-send)
+- **Host by [Edigax](https://github.com/Edigax)** — this hosted build (gradient UI, AppCache offline caching, autoloader auto-send)
+- **[ufm42](https://github.com/ufm42)** — [Wobkot](https://github.com/ufm42/wobkot)
 - **[soniciso1](https://github.com/soniciso1)** & contributors — [Relapse](https://github.com/soniciso1/relapse)
 - **[itsPLK](https://github.com/itsPLK)** — [PS5 WebKit Autoloader](https://github.com/itsPLK/ps5-webkit-autoloader) (GPL-3.0; the vendored installer ELF is distributed with source link + license notice)
 - **[jordyidk](https://github.com/jordyidk)** — [slopkit / Poops](https://github.com/jordyidk/slopkit)

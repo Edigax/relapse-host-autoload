@@ -1,0 +1,22 @@
+CACHE MANIFEST
+# Version: wobkot-728f988 wkal-v0.9.0
+
+CACHE:
+index.html
+relapse.html
+src/kernel.js
+src/lapse.js
+src/main.js
+src/misc.js
+src/thread.js
+src/userland.js
+src/worker.js
+src/ps5/impl.js
+src/ps5/relapse.js
+payloads/elfldr-ps5-1360.elf
+payloads/kexp_2026_05_25.bin
+payloads/wkal-installer.elf
+payloads/wkal-manifest.json
+
+NETWORK:
+*

@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" manifest="cache.appcache">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>Edigax · PS5 Relapse Host</title>
 <style>
 :root {
@@ -166,7 +165,13 @@ h1 {
   color: #7db8ff; /* fallback if gradient text unsupported */
 }
 
-#fw-pill {
+.pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .65rem;
+}
+#fw-pill, #cache-pill {
   display: inline-flex;
   align-items: center;
   gap: .55rem;
@@ -177,12 +182,24 @@ h1 {
   font-size: .95rem;
   color: #d6ddee;
 }
-#fw-pill .dot {
+#fw-pill .dot, #cache-pill .dot {
   width: 8px; height: 8px; border-radius: 50%;
   background: linear-gradient(135deg, #4d94f0, #22d3ee);
   box-shadow: 0 0 8px rgba(77, 148, 240, .75);
 }
-#fw-pill b { color: #fff; font-weight: 800; }
+#cache-pill.ready .dot {
+  background: linear-gradient(135deg, #22c55e, #4ade80);
+  box-shadow: 0 0 8px rgba(34, 197, 94, .75);
+}
+#cache-pill.error .dot {
+  background: linear-gradient(135deg, #f59e0b, #ff7b7b);
+  box-shadow: 0 0 8px rgba(245, 158, 11, .75);
+}
+#cache-pill.muted .dot {
+  background: rgba(255, 255, 255, .35);
+  box-shadow: none;
+}
+#fw-pill b, #cache-pill b { color: #fff; font-weight: 800; }
 
 #notice {
   display: none;
@@ -636,7 +653,10 @@ h1 {
   </g>
 </svg>
     <h1>PS5 Relapse Host</h1>
-    <div id="fw-pill"><span class="dot"></span>Firmware: <b id="current-fw">Unknown</b></div>
+    <div class="pills">
+      <div id="fw-pill"><span class="dot"></span>Firmware: <b id="current-fw">Unknown</b></div>
+      <div id="cache-pill"><span class="dot"></span>Cache: <b id="cache-state">Checking...</b></div>
+    </div>
     <div id="notice"></div>
   </div>
 
@@ -654,13 +674,16 @@ h1 {
         LM, ItsJokerZz, Soniciso1,
         PLK, j0rdy
     </h3>
-    <p id="basedon">host by <b>Edigax</b> · Relapse by j0rdy &amp; soniciso1 · WebKit Autoloader by itsPLK</p>
+    <p id="basedon">host by <b>Edigax</b> · Wobkot by ufm42 · Relapse by j0rdy &amp; soniciso1 · WebKit Autoloader by itsPLK</p>
   </div>
 
   <script>
     (function () {
-      var firmwareMatch = /PlayStation 5\/(\d+\.\d+)/.exec(navigator.userAgent);
-      var firmware = firmwareMatch ? firmwareMatch[1] : "";
+      var firmwareMatch = /PlayStation\s+5[/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+      var firmware = firmwareMatch ? (firmwareMatch[1] + "." + firmwareMatch[2]) : "";
+      var fwMajor = firmwareMatch ? parseInt(firmwareMatch[1], 10) : 0;
+      var fwMinor = firmwareMatch ? parseInt(firmwareMatch[2], 10) : 0;
+      var fwSupported = !!firmwareMatch && fwMajor >= 3 && (fwMajor < 13 || (fwMajor === 13 && fwMinor <= 60));
 
       // Heavy background variant is opt-in via ?full (PC show-off mode).
       if (/[?&]full/.test(location.search)) {
@@ -672,16 +695,80 @@ h1 {
         notice.textContent = "Firmware not detected — open this page from the PS5 browser.";
         notice.className = "error";
         notice.style.display = "block";
-      } else if (firmware === "10.60" || firmware === "11.40") {
-        notice.textContent = "Firmware " + firmware + " is not supported by relapse (missing offset modules) — the jailbreak will not run.";
+      } else if (!fwSupported) {
+        notice.textContent = "Firmware " + firmware + " is not supported — supported PS5 firmwares: 3.00 – 13.60.";
         notice.className = "error";
         notice.style.display = "block";
       } else {
-        // supported: 7.00 ... 13.60 except 10.60/11.40. Relapse needs an active
-        // network connection on any firmware.
         notice.style.display = "none";
       }
       document.getElementById("current-fw").textContent = firmware || "Not detected";
+
+      // Offline AppCache status tracking (for PS5 WebKit offline caching).
+      var cachePill = document.getElementById("cache-pill");
+      var cacheState = document.getElementById("cache-state");
+      var appCache = window.applicationCache;
+
+      function setCacheStatus(text, stateClass) {
+        cacheState.textContent = text;
+        cachePill.className = stateClass || "";
+      }
+
+      if (!appCache) {
+        setCacheStatus("PS5 WebKit only", "muted");
+      } else {
+        if (appCache.status === appCache.IDLE) {
+          setCacheStatus("Ready offline", "ready");
+        } else if (appCache.status === appCache.UNCACHED) {
+          setCacheStatus("Not cached", "");
+        }
+
+        appCache.addEventListener("checking", function () {
+          setCacheStatus("Checking...", "");
+        });
+        appCache.addEventListener("downloading", function () {
+          setCacheStatus("Caching 0%", "");
+        });
+        appCache.addEventListener("progress", function (e) {
+          if (e && e.total > 0) {
+            var pct = Math.min(99, Math.round((e.loaded * 100) / e.total));
+            setCacheStatus("Caching " + pct + "%", "");
+          } else {
+            setCacheStatus("Caching...", "");
+          }
+        });
+        appCache.addEventListener("cached", function () {
+          try { sessionStorage.removeItem("relapse.cache-reloaded"); } catch (e) {}
+          setCacheStatus("Ready offline", "ready");
+        });
+        appCache.addEventListener("noupdate", function () {
+          try { sessionStorage.removeItem("relapse.cache-reloaded"); } catch (e) {}
+          setCacheStatus("Ready offline", "ready");
+        });
+        appCache.addEventListener("updateready", function () {
+          if (appCache.status === appCache.UPDATEREADY) {
+            try { appCache.swapCache(); } catch (e) {}
+          }
+          setCacheStatus("Updated offline", "ready");
+          try {
+            if (!sessionStorage.getItem("relapse.cache-reloaded")) {
+              sessionStorage.setItem("relapse.cache-reloaded", "1");
+              setTimeout(function () { location.reload(); }, 400);
+            }
+          } catch (e) {}
+        });
+        appCache.addEventListener("error", function () {
+          if (appCache.status === appCache.IDLE) {
+            setCacheStatus("Ready offline", "ready");
+          } else {
+            setCacheStatus("Check failed", "error");
+          }
+        });
+        appCache.addEventListener("obsolete", function () {
+          setCacheStatus("Cache obsolete", "error");
+        });
+      }
+
       try { document.getElementById("run-jb").focus(); } catch (e) { }
     })();
   </script>
