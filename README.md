@@ -57,6 +57,19 @@ Static site — hosted free on GitHub Pages.
 - **[john-tornblom](https://github.com/john-tornblom)** — [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk) and [elfldr](https://github.com/ps5-payload-dev/elfldr)
 - Full scene credit list on the landing page.
 
+---
+
+## Support My Work
+
+If this project helped you or saved you time, you can support ongoing development and hardware testing:
+
+| 🇮🇳 India | 🌍 International |
+| :---: | :---: |
+| <a href="https://buymeachai.ezee.li/Edigax"><img src="https://buymeachai.ezee.li/assets/images/buymeachai-button.png" height="44" alt="Buy Me A Chai (India)" /></a> | <a href="https://buymeacoffee.com/amithedigax"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="44" alt="Buy Me A Coffee (International)" /></a> |
+| **[Buy Me A Chai](https://buymeachai.ezee.li/Edigax)** &mdash; For Indian users | **[Buy Me A Coffee](https://buymeacoffee.com/amithedigax)** &mdash; For International users |
+
+---
+
 ## Disclaimer
 
 For research and development purposes only, on consoles you own. The developers are not responsible for any damage, data loss, or consequences resulting from the use of this software.
